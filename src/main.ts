@@ -6063,6 +6063,9 @@ let loading3dPromise: Promise<void> | null = null;
 micMouth.onLevel((level) => {
   if (engine) engine.voiceMouth = level;
   if (engine3d) engine3d.voiceMouth = level;
+  // Relay the smoothed level to OBS mirrors (OBS Studio browser source and
+  // the live overlay window) through the app's local SSE bridge on :27421.
+  void invoke('report_mic_mouth_level', { level }).catch(() => {});
 });
 let dispose3dTimer: number | null = null;
 const IDLE_3D_DISPOSE_MS = 8000;

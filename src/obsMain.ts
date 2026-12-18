@@ -1757,6 +1757,19 @@ function connectStream(): void {
     } catch {}
   });
 
+  // Voice-driven mouth sync relayed from the main pet window through the
+  // local SSE bridge (works inside OBS Studio browser sources too).
+  es.addEventListener('mic-mouth', (ev) => {
+    try {
+      const data = JSON.parse((ev as MessageEvent).data) as { level?: number };
+      const level = Math.max(0, Math.min(1, Number(data.level) || 0));
+      lastMicMouthLevel = level;
+      engine.voiceMouth = level;
+      if (engine3d) engine3d.voiceMouth = level;
+    } catch {
+      /* ignore malformed mic-mouth frames */
+    }
+  });
   es.addEventListener('privacy', (ev) => {
     try {
       const active = JSON.parse((ev as MessageEvent).data) === true;
