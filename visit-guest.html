@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KuroCat Friend</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent !important;
+        user-select: none;
+        -webkit-user-select: none;
+        font-family: 'Microsoft YaHei UI', 'PingFang SC', system-ui, -apple-system, sans-serif;
+      }
+
+      .vg-root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .vg-stage {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: var(--vg-top-pad, 56px);
+        overflow: visible;
+        cursor: grab;
+      }
+
+      .vg-stage:active {
+        cursor: grabbing;
+      }
+
+      .vg-root[data-mode='stack'] .vg-stage {
+        --vg-top-pad: 44px;
+      }
+
+      #vg-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        transform-origin: 50% 78%;
+        transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      #vg-canvas.is-riding {
+        transition: none !important;
+        will-change: transform;
+      }
+
+      #vg-canvas.is-stack-bounce {
+        animation: vgStackBounce 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      @keyframes vgStackBounce {
+        0% {
+          transform: translateY(0) scale(1, 1);
+        }
+        38% {
+          transform: translateY(-6px) scale(0.96, 1.05);
+        }
+        72% {
+          transform: translateY(2px) scale(1.04, 0.95);
+        }
+        100% {
+          transform: translateY(0) scale(1, 1);
+        }
+      }
+
+      .vg-bubble {
+        position: absolute;
+        left: 50%;
+        top: 6px;
+        transform: translateX(-50%);
+        z-index: 20;
+        pointer-events: none;
+        max-width: calc(100% - 14px);
+        padding: 5px 10px;
+        border-radius: 12px;
+        background: rgba(15, 19, 28, 0.9);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(245, 214, 138, 0.48);
+        color: #fff7e6;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.32;
+        text-align: center;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+        animation: vgFloatIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .vg-mode-chip {
+        position: absolute;
+        left: 50%;
+        top: 36px;
+        transform: translateX(-50%);
+        z-index: 18;
+        pointer-events: none;
+        max-width: calc(100% - 14px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(16, 20, 30, 0.78);
+        border: 1px solid rgba(245, 214, 138, 0.36);
+        color: #fde68a;
+        font-size: 9.5px;
+        font-weight: 800;
+        white-space: nowrap;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      .vg-root:hover .vg-mode-chip,
+      .vg-mode-chip.is-flash {
+        opacity: 0.96;
+      }
+
+      .vg-root[data-mode='stack'] .vg-mode-chip {
+        top: 6px;
+        opacity: 0;
+      }
+
+      .vg-root[data-mode='stack']:hover .vg-mode-chip {
+        opacity: 0;
+      }
+
+      .vg-root[data-mode='stack'] .vg-mode-chip.is-flash {
+        opacity: 0.94;
+      }
+
+      .vg-pill {
+        position: absolute;
+        left: 50%;
+        bottom: 4px;
+        transform: translateX(-50%);
+        z-index: 24;
+        box-sizing: border-box;
+        max-width: calc(100% - 8px);
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 3px 5px;
+        border-radius: 999px;
+        background: rgba(14, 18, 26, 0.84);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        opacity: 0.14;
+        transition: opacity 0.2s ease;
+      }
+
+      @media (max-width: 245px) {
+        .vg-pill {
+          gap: 2px;
+          padding: 2.5px 4px;
+        }
+        .vg-pill .vg-btn {
+          height: 20px;
+          padding: 0 4.5px;
+          font-size: 9px;
+          gap: 1.5px;
+        }
+      }
+
+      @media (max-width: 204px) {
+        .vg-pill {
+          padding: 2px 3px;
+          gap: 1.5px;
+        }
+        .vg-pill .vg-btn {
+          height: 19px;
+          padding: 0 3.5px;
+          font-size: 8.5px;
+          gap: 1px;
+          min-width: 0;
+        }
+        .vg-popover .vg-btn {
+          height: 21px;
+          padding: 0 4px;
+          font-size: 9px;
+        }
+      }
+
+      @media (max-width: 172px) {
+        .vg-pill {
+          padding: 2px 2.5px;
+          gap: 1px;
+        }
+        .vg-pill .vg-btn {
+          height: 18px;
+          padding: 0 2.5px;
+          font-size: 8px;
+          gap: 1px;
+        }
+        .vg-popover .vg-btn {
+          height: 20px;
+          padding: 0 3px;
+          font-size: 8.4px;
+        }
+      }
+
+      .vg-root:hover .vg-pill,
+      .vg-pill.is-awake {
+        opacity: 0.98;
+      }
+
+      /* In stack mode, hide idle action pill completely and float near top on hover so host cat's eyes stay 100% clear */
+      .vg-root[data-mode='stack'] .vg-pill {
+        bottom: auto;
+        top: 8px;
+        opacity: 0;
+      }
+
+      .vg-root[data-mode='stack']:hover .vg-pill,
+      .vg-root[data-mode='stack'] .vg-pill.is-awake {
+        opacity: 0.98;
+      }
+
+      /* In stack mode, open popovers right under the top pill (above host cat's head) so they stay 100% clear! */
+      .vg-root[data-mode='stack'] .vg-popover {
+        bottom: auto;
+        top: 34px;
+      }
+
+      .vg-root.is-dragging .vg-pill,
+      .vg-root.is-dragging .vg-mode-chip {
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+
+      .vg-drop-preview {
+        position: absolute;
+        left: 50%;
+        top: 20px;
+        transform: translateX(-50%);
+        z-index: 32;
+        pointer-events: none;
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: rgba(14, 18, 28, 0.92);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1.5px solid rgba(255, 255, 255, 0.28);
+        color: #f8fafc;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.3;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+        animation: vgFloatIn 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .vg-drop-preview[data-intent='stack'] {
+        border-color: rgba(216, 248, 90, 0.86);
+        color: #eaff9e;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), 0 0 12px rgba(216, 248, 90, 0.32);
+      }
+
+      .vg-drop-preview[data-intent='co-type'] {
+        border-color: rgba(56, 189, 248, 0.88);
+        color: #bae6fd;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), 0 0 12px rgba(56, 189, 248, 0.34);
+      }
+
+      .vg-drop-preview[data-intent='edge'] {
+        border-color: rgba(251, 191, 36, 0.85);
+        color: #fde68a;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), 0 0 12px rgba(251, 191, 36, 0.3);
+      }
+
+      .vg-btn {
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.07);
+        color: #f1f5f9;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        transition: background 0.13s ease, transform 0.1s ease;
+      }
+
+      .vg-btn:hover {
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      .vg-btn:active {
+        transform: scale(0.94);
+      }
+
+      .vg-btn.accent {
+        background: rgba(245, 214, 138, 0.22);
+        border-color: rgba(245, 214, 138, 0.5);
+        color: #fde68a;
+      }
+
+      .vg-btn.active {
+        background: linear-gradient(135deg, #d8f85a, #a6e22e);
+        border-color: rgba(216, 248, 90, 0.7);
+        color: #111827;
+      }
+
+      .vg-btn.danger {
+        color: #fca5a5;
+      }
+
+      .vg-popover {
+        position: absolute;
+        left: 50%;
+        bottom: 34px;
+        transform: translateX(-50%);
+        z-index: 28;
+        box-sizing: border-box;
+        max-width: calc(100vw - 8px);
+        padding: 5px 6px;
+        border-radius: 12px;
+        background: rgba(14, 18, 26, 0.94);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(245, 214, 138, 0.44);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.56);
+      }
+
+      .vg-pose-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+        width: min(176px, calc(100vw - 20px));
+      }
+
+      .vg-pose-row .vg-btn {
+        justify-content: center;
+      }
+
+      .vg-toy-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+        min-width: 0;
+        width: min(176px, calc(100vw - 20px));
+      }
+
+      .vg-toy-grid .vg-btn {
+        justify-content: center;
+      }
+
+      .vg-prop-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+        max-width: min(204px, calc(100vw - 20px));
+      }
+
+      .vg-prop-hint {
+        margin-bottom: 4px;
+        text-align: center;
+        font-size: 9.5px;
+        font-weight: 700;
+        color: rgba(226, 232, 240, 0.78);
+      }
+
+      .vg-chat-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        width: min(192px, calc(100vw - 20px));
+      }
+
+      .vg-preset-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: min(198px, calc(100vw - 20px));
+      }
+
+      .vg-preset-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 3px;
+      }
+
+      .vg-preset-grid .vg-btn {
+        font-size: 9.8px;
+        padding: 0 4px;
+      }
+
+      .vg-friend-banner {
+        position: absolute;
+        left: 50%;
+        top: 6px;
+        transform: translateX(-50%);
+        z-index: 28;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 7px;
+        border-radius: 999px;
+        background: rgba(18, 22, 32, 0.94);
+        border: 1px solid rgba(245, 214, 138, 0.58);
+        color: #fef3c7;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      }
+
+      .vg-friend-banner .vg-btn {
+        height: 20px;
+        padding: 0 7px;
+        font-size: 9.8px;
+      }
+
+      .vg-btn:disabled {
+        opacity: 0.52;
+        cursor: default;
+      }
+
+      .vg-input {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 24px;
+        padding: 0 7px;
+        border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(10, 12, 18, 0.72);
+        color: #f8fafc;
+        font-size: 10.5px;
+        outline: none;
+      }
+
+      .vg-heart {
+        position: absolute;
+        z-index: 25;
+        pointer-events: none;
+        font-size: 14px;
+        animation: vgHeartRise 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .vg-treat-fx {
+        position: absolute;
+        left: 50%;
+        top: 52%;
+        z-index: 26;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(18, 22, 32, 0.9);
+        border: 1.5px solid #fda4af;
+        color: #fff7ed;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+        animation: vgHeartRise 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @keyframes vgFloatIn {
+        from {
+          opacity: 0;
+          transform: translate(-50%, 6px) scale(0.94);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, 0) scale(1);
+        }
+      }
+
+      @keyframes vgHeartRise {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 0) scale(0.7);
+        }
+        25% {
+          opacity: 1;
+          transform: translate(-50%, -14px) scale(1.06);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -44px) scale(0.9);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="vg-root" id="vg-root" data-mode="beside">
+      <div class="vg-friend-banner hidden" id="vg-friend-banner">
+        <span id="vg-friend-banner-text">⭐ 申请互加好友</span>
+        <button class="vg-btn active" id="vg-btn-friend-accept" type="button">同意</button>
+        <button class="vg-btn" id="vg-btn-friend-decline" type="button">忽略</button>
+      </div>
+      <div class="vg-bubble hidden" id="vg-bubble" role="status" aria-live="polite"></div>
+      <div class="vg-drop-preview hidden" id="vg-drop-preview" role="status" aria-live="polite"></div>
+      <div class="vg-mode-chip" id="vg-mode-chip">🐾 好友 · 拖动自由摆放</div>
+      <div class="vg-stage" id="vg-stage">
+        <canvas id="vg-canvas"></canvas>
+      </div>
+
+      <div class="vg-popover hidden" id="vg-pose-popover">
+        <div class="vg-pose-row">
+          <button class="vg-btn accent" id="vg-btn-cotype" type="button" title="收起坐垫，贴到键盘旁一起敲键盘">⌨️ 共敲</button>
+          <button class="vg-btn accent" id="vg-btn-stack" type="button" title="切换叠叠乐（趴在主猫头顶）">🐱 叠叠乐</button>
+          <button class="vg-btn" id="vg-btn-snap-back" type="button" title="磁吸回主猫身旁并排陪坐">🧲 并排</button>
+          <button class="vg-btn" id="vg-btn-free" type="button" title="自由拖动摆放">🚀 自由放</button>
+        </div>
+      </div>
+
+      <div class="vg-popover hidden" id="vg-toys-popover">
+        <div class="vg-toy-grid">
+          <button class="vg-btn accent" id="vg-game-fishing" type="button" title="邀请好友一起玩双猫钓鱼">🎣 双猫钓鱼</button>
+          <button class="vg-btn accent" id="vg-game-cafe" type="button" title="邀请好友一起开双猫咖啡厅">☕ 咖啡厅</button>
+          <button class="vg-btn accent" id="vg-btn-piano" type="button" title="邀请好友一起玩 4K 钢琴音游">🎹 4K音游</button>
+          <button class="vg-btn" id="vg-toy-snap" type="button" title="双猫一键拍立得合影">📸 拍立得</button>
+        </div>
+      </div>
+
+      <div class="vg-popover hidden" id="vg-prop-popover">
+        <div class="vg-prop-hint">🎒 随身陪伴小道具（零键鼠）</div>
+        <div class="vg-prop-grid" id="vg-prop-grid">
+          <button class="vg-btn active" data-vg-prop="cushion" type="button">🛋️ 猫窝</button>
+          <button class="vg-btn" data-vg-prop="book" type="button">📖 小书</button>
+          <button class="vg-btn" data-vg-prop="cafe" type="button">☕ 拿铁</button>
+          <button class="vg-btn" data-vg-prop="scratcher" type="button">📦 抓板</button>
+          <button class="vg-btn" data-vg-prop="pure" type="button">🐾 无道具</button>
+        </div>
+      </div>
+
+      <div class="vg-popover hidden" id="vg-chat-popover">
+        <div class="vg-preset-wrap hidden" id="vg-preset-wrap">
+          <div class="vg-prop-hint">🔒 陌生人仅预设短语 · 互加解锁自由聊</div>
+          <div class="vg-preset-grid" id="vg-preset-grid">
+            <button class="vg-btn" data-vg-preset="hi" type="button">👋 打招呼</button>
+            <button class="vg-btn" data-vg-preset="focus" type="button">📚 一起冲</button>
+            <button class="vg-btn" data-vg-preset="cute" type="button">✨ 夸可爱</button>
+            <button class="vg-btn" data-vg-preset="coffee" type="button">☕ 喝口水</button>
+            <button class="vg-btn" data-vg-preset="piano" type="button">🎹 约弹琴</button>
+            <button class="vg-btn" data-vg-preset="bye" type="button">👋 先撤啦</button>
+          </div>
+          <button class="vg-btn accent" id="vg-btn-req-friend" type="button" style="width:100%;">⭐ 申请加好友（本局限1次）</button>
+        </div>
+        <div class="vg-chat-row" id="vg-chat-row">
+          <input id="vg-chat-input" class="vg-input" type="text" maxlength="24" placeholder="发气泡飘在猫头顶…" />
+          <button id="vg-chat-send" class="vg-btn active" type="button">发</button>
+        </div>
+      </div>
+
+      <div class="vg-pill is-awake" id="vg-pill" role="toolbar" aria-label="串门好友猫控制条">
+        <button class="vg-btn accent" id="vg-btn-pose" type="button" title="切换姿势（叠叠乐 / 并排 / 自由摆放）">🐾 姿势</button>
+        <button class="vg-btn accent" id="vg-btn-prop" type="button" title="随时切换随身陪伴小道具">🛋️</button>
+        <button class="vg-btn" id="vg-btn-toys" type="button" title="邀请玩游戏（钓鱼 / 咖啡厅 / 音游）与拍立得合影">✨ 互动</button>
+        <button class="vg-btn" id="vg-btn-chat" type="button" title="发气泡聊天">💬</button>
+        <button class="vg-btn danger" id="vg-btn-leave" type="button" title="礼貌送客">👋</button>
+      </div>
+    </div>
+    <script type="module" src="/src/visit/guestWindowMain.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN" class="menu-window-mode">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KuroCat Wardrobe</title>
+  </head>
+  <body class="menu-window-body">
+    <div id="wardrobe-panel" class="context-menu floating-side-menu tab-menu-layout scheme-a-menu wardrobe-panel">
+      <!-- Top Bar -->
+      <div class="menu-header-row">
+        <div class="menu-header" id="wardrobe-header">🎀 换装衣橱</div>
+        <div class="menu-header-actions">
+          <button
+            class="header-icon-btn"
+            id="btn-wardrobe-open-plaza"
+            type="button"
+            title="打开皮肤广场"
+            aria-label="Open Skins Plaza"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </button>
+          <button
+            class="menu-close-btn"
+            id="btn-close-wardrobe"
+            type="button"
+            title="关闭换装界面 (Esc)"
+            aria-label="Close"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Unified Top 3D / 2D Dimension Switch (controls both Presets & Accessories) -->
+      <div class="seg-control seg-2 wardrobe-dim-seg wardrobe-top-dim-seg" role="tablist" aria-label="2D/3D 维度切换">
+        <button class="seg-btn active" data-wdim="3d" type="button" role="tab" aria-selected="true">
+          <span>3D 立体</span>
+        </button>
+        <button class="seg-btn" data-wdim="2d" type="button" role="tab" aria-selected="false">
+          <span>2D 经典</span>
+        </button>
+      </div>
+
+      <!-- 2-Tab Segmented Bar: 预设 / 饰品 -->
+      <div class="menu-tabs menu-tabs-2" role="tablist" aria-label="Wardrobe tabs">
+        <button class="menu-tab-btn active" data-wtab="presets" type="button" role="tab" aria-selected="true">
+          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l2.2 4.8L19.5 9l-4 3.6 1 5.4L12 15.4 7.5 18l1-5.4-4-3.6 5.3-1.2L12 3z"></path>
+          </svg>
+          <span>预设</span>
+          <span class="breed-count-badge wardrobe-tab-badge" id="wtab-presets-count">8</span>
+        </button>
+        <button class="menu-tab-btn" data-wtab="accessories" type="button" role="tab" aria-selected="false">
+          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 12c-2.5-3-6.5-4.5-8.5-2.5s-1 6 2 7 5.5-1.5 6.5-4.5z"></path>
+            <path d="M12 12c2.5-3 6.5-4.5 8.5-2.5s1 6-2 7-5.5-1.5-6.5-4.5z"></path>
+            <circle cx="12" cy="12" r="2"></circle>
+          </svg>
+          <span>饰品</span>
+          <span class="breed-count-badge wardrobe-tab-badge" id="wtab-acc-count">3</span>
+        </button>
+      </div>
+
+      <div class="tab-body" id="wardrobe-tab-body">
+        <!-- TAB 1: PRESETS -->
+        <div class="tab-panel" data-wpanel="presets">
+          <!-- Import Adopt Code Card -->
+          <section class="menu-card wardrobe-import-card">
+            <div class="card-head">
+              <span class="card-title">导入网页皮肤</span>
+              <button type="button" class="wardrobe-link-btn" id="btn-go-studio">皮肤广场 ↗</button>
+            </div>
+            <div class="wardrobe-import-row">
+              <input
+                type="text"
+                id="wardrobe-code-input"
+                class="nametag-input wardrobe-code-input"
+                placeholder="粘贴 2D/3D 导出码（KC2D- / KC3D-）或离线码…"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="button" class="wardrobe-primary-btn" id="btn-wardrobe-import">导入</button>
+            </div>
+            <div class="wardrobe-status-msg hidden" id="wardrobe-import-status" role="status"></div>
+          </section>
+
+          <!-- Unified Presets Card (Client Built-in + Locally Imported) -->
+          <section class="menu-card wardrobe-unified-card" id="wardrobe-presets-card">
+            <div class="card-head">
+              <span class="card-title-group">
+                <span class="card-title">猫咪预设</span>
+                <span class="breed-count-badge" id="wardrobe-presets-total-count">8</span>
+              </span>
+              <button
+                class="handover-switch"
+                id="sw-wardrobe-handover"
+                type="button"
+                role="switch"
+                aria-checked="true"
+              >
+                <span>老吴换班</span>
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              </button>
+            </div>
+
+            <div class="wardrobe-sub-head">
+              <span class="wardrobe-sub-label">客户端自带</span>
+              <span class="breed-count-badge" id="wardrobe-builtin-count">8</span>
+            </div>
+            <div class="wardrobe-card-grid" id="wardrobe-builtin-pills"></div>
+
+            <div class="wardrobe-inner-divider"></div>
+
+            <div class="wardrobe-sub-head">
+              <span class="card-title-group">
+                <span class="wardrobe-sub-label" id="wardrobe-imported-label">本地导入 · 3D</span>
+                <span class="breed-count-badge" id="wardrobe-imported-count">0</span>
+              </span>
+              <button type="button" class="wardrobe-mini-btn" id="btn-add-preset-focus">+ 增加</button>
+            </div>
+            <div class="wardrobe-card-grid" id="wardrobe-imported-list"></div>
+            <div class="wardrobe-empty" id="wardrobe-imported-empty">
+              暂无 3D 导入猫咪，复制 KC3D- 导出码粘贴到上方即可换装~
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 2: ACCESSORIES -->
+        <div class="tab-panel hidden" data-wpanel="accessories">
+          <!-- Unified Accessories Card (Client Built-in + Locally Imported) -->
+          <section class="menu-card wardrobe-unified-card" id="wardrobe-accessories-card">
+            <div class="card-head">
+              <span class="card-title-group">
+                <span class="card-title">饰品搭配</span>
+                <span class="breed-count-badge" id="wardrobe-acc-total-count">3</span>
+              </span>
+              <div class="wardrobe-card-actions">
+                <button type="button" class="wardrobe-mini-btn hidden" id="btn-acc-clear-all">一键摘下</button>
+                <button type="button" class="wardrobe-mini-btn" id="btn-acc-add-toggle">+ 增加</button>
+              </div>
+            </div>
+
+            <div class="wardrobe-acc-import-drawer hidden" id="wardrobe-acc-import-drawer">
+              <div class="wardrobe-import-row">
+                <input
+                  type="text"
+                  id="wardrobe-acc-code-input"
+                  class="nametag-input wardrobe-code-input"
+                  placeholder="粘贴含饰品的 2D/3D 导出码…"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button type="button" class="wardrobe-primary-btn" id="btn-wardrobe-acc-import">导入</button>
+              </div>
+              <div class="wardrobe-status-msg hidden" id="wardrobe-acc-status" role="status"></div>
+            </div>
+
+            <div class="wardrobe-noncat-note hidden" id="wardrobe-noncat-note">
+              当前角色暂不支持猫咪专属饰品，切回猫咪角色即可自由搭配~
+            </div>
+
+            <div class="wardrobe-sub-head" id="w-native-acc-head">
+              <span class="wardrobe-sub-label">客户端自带</span>
+              <span class="breed-count-badge">3</span>
+            </div>
+
+            <div class="setting-row" id="w-collar-row">
+              <span class="setting-label wardrobe-native-acc-label">
+                <span class="wardrobe-native-acc-thumb" id="w-thumb-collar"></span>
+                <span>项圈铃铛</span>
+              </span>
+              <div class="collar-swatches" role="radiogroup" aria-label="Collar color">
+                <button class="collar-swatch swatch-none active" data-collar="none" title="无" aria-label="None" type="button"></button>
+                <button class="collar-swatch swatch-red" data-collar="red" title="红" aria-label="Red" type="button"></button>
+                <button class="collar-swatch swatch-blue" data-collar="blue" title="蓝" aria-label="Blue" type="button"></button>
+                <button class="collar-swatch swatch-pink" data-collar="pink" title="粉" aria-label="Pink" type="button"></button>
+                <button class="collar-swatch swatch-green" data-collar="green" title="绿" aria-label="Green" type="button"></button>
+              </div>
+            </div>
+
+            <div class="setting-row" id="w-nametag-row">
+              <span class="setting-label wardrobe-native-acc-label">
+                <span class="wardrobe-native-acc-thumb" id="w-thumb-nametag"></span>
+                <span>小鱼猫牌</span>
+              </span>
+              <div class="nametag-input-wrap">
+                <input
+                  id="w-nametag-input"
+                  class="nametag-input"
+                  type="text"
+                  maxlength="8"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="输入猫咪名字…"
+                  aria-label="Fish name tag"
+                />
+                <button
+                  id="w-nametag-clear-btn"
+                  class="nametag-clear-btn hidden"
+                  type="button"
+                  title="清除猫牌名字"
+                  aria-label="Clear"
+                >×</button>
+              </div>
+            </div>
+
+            <div class="setting-row hidden" id="w-nametag-mat-row">
+              <span class="setting-label">鱼牌质感</span>
+              <div class="nametag-mat-swatches" role="radiogroup" aria-label="Fish tag finish">
+                <button class="tag-mat-swatch mat-silver active" data-tagmat="silver" title="拉丝钛银" aria-label="Silver" type="button"></button>
+                <button class="tag-mat-swatch mat-gold" data-tagmat="gold" title="香槟雾金" aria-label="Gold" type="button"></button>
+                <button class="tag-mat-swatch mat-rose" data-tagmat="rose" title="玫瑰金" aria-label="Rose gold" type="button"></button>
+                <button class="tag-mat-swatch mat-cobalt" data-tagmat="cobalt" title="宝石蓝" aria-label="Cobalt blue" type="button"></button>
+                <button class="tag-mat-swatch mat-obsidian" data-tagmat="obsidian" title="黑钛" aria-label="Obsidian" type="button"></button>
+                <button class="tag-mat-swatch mat-cream" data-tagmat="cream" title="奶油滴胶" aria-label="Cream enamel" type="button"></button>
+                <button class="tag-mat-swatch mat-crimson" data-tagmat="crimson" title="朱砂烤漆" aria-label="Crimson enamel" type="button"></button>
+              </div>
+            </div>
+
+            <div class="setting-row" id="w-headphone-row">
+              <span class="setting-label wardrobe-native-acc-label">
+                <span class="wardrobe-native-acc-thumb" id="w-thumb-headphone"></span>
+                <span>电竞耳机</span>
+              </span>
+              <div class="seg-control seg-3">
+                <button class="seg-btn active" data-headphonemode="off" type="button">关闭</button>
+                <button class="seg-btn" data-headphonemode="auto" type="button">自动</button>
+                <button class="seg-btn" data-headphonemode="on" type="button">常戴</button>
+              </div>
+            </div>
+
+            <div class="wardrobe-inner-divider"></div>
+
+            <div class="wardrobe-sub-head">
+              <span class="card-title-group">
+                <span class="wardrobe-sub-label" id="wardrobe-acc-imported-label">已导入饰品 · 3D</span>
+                <span class="breed-count-badge" id="wardrobe-acc-count">0</span>
+              </span>
+            </div>
+
+            <div class="wardrobe-card-grid" id="wardrobe-acc-list"></div>
+            <div class="wardrobe-empty" id="wardrobe-acc-empty">
+              暂无 3D 导入饰品，导入带有饰品的 3D 皮肤后会自动收录在这里，可自由叠戴、修改或删除。
+            </div>
+
+            <!-- Live Accessory Transform & Recolor Adjuster (mirrors Web Studio controls!) -->
+            <div class="wardrobe-adjust-dock hidden" id="wardrobe-acc-adjust-dock">
+              <div class="wardrobe-inner-divider"></div>
+              <div class="wardrobe-sub-head">
+                <span class="wardrobe-sub-label">📐 调节饰品 · <strong id="w-adj-name">当前饰品</strong></span>
+                <div class="wardrobe-card-actions">
+                  <button type="button" class="wardrobe-mini-btn" id="btn-w-adj-unequip" title="单独摘下当前饰品（保留在饰品库）">摘下此饰品</button>
+                  <button type="button" class="wardrobe-mini-btn" id="btn-w-adj-reset-tf">↺ 还原位置</button>
+                </div>
+              </div>
+
+              <div class="wardrobe-adj-slots hidden" id="w-adj-slot-pills" role="tablist" aria-label="选择调节槽位"></div>
+
+              <div class="wardrobe-adj-color-row hidden" id="w-adj-color-row">
+                <label class="wardrobe-color-chip">
+                  <span>主色</span>
+                  <input type="color" id="w-adj-primary-color" value="#2d214a" />
+                </label>
+                <label class="wardrobe-color-chip">
+                  <span>点缀</span>
+                  <input type="color" id="w-adj-accent-color" value="#f5c842" />
+                </label>
+                <button type="button" class="wardrobe-mini-btn" id="btn-w-adj-reset-color">还原配色</button>
+              </div>
+
+              <div class="wardrobe-adj-sliders">
+                <label class="wardrobe-adj-slider-row">
+                  <span>水平 X 轴</span>
+                  <input type="range" id="w-adj-x" min="-1" max="1" step="0.02" value="0" />
+                  <code id="w-adj-x-val">0.00</code>
+                </label>
+                <label class="wardrobe-adj-slider-row">
+                  <span>垂直 Y 轴</span>
+                  <input type="range" id="w-adj-y" min="-1" max="1" step="0.02" value="0" />
+                  <code id="w-adj-y-val">0.00</code>
+                </label>
+                <label class="wardrobe-adj-slider-row">
+                  <span>缩放比例</span>
+                  <input type="range" id="w-adj-scale" min="0.5" max="1.8" step="0.02" value="1" />
+                  <code id="w-adj-scale-val">100%</code>
+                </label>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/wardrobeMain.ts"></script>
+  </body>
+</html>
