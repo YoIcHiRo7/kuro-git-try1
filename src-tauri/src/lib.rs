@@ -1839,6 +1839,12 @@ fn win_trim_process_tree_working_set(force: bool) {
 }
 
 #[tauri::command]
+fn report_mic_mouth_level(level: f64) {
+    let lvl = level.clamp(0.0, 1.0);
+    obs::broadcast_raw("mic-mouth", &format!("{{\"level\":{:.4}}}", lvl));
+}
+
+#[tauri::command]
 async fn trim_idle_memory(app: AppHandle, force: Option<bool>) {
     let force_trim = force.unwrap_or(false);
     let _ = tauri::async_runtime::spawn_blocking(move || {
@@ -13431,6 +13437,7 @@ pub fn run() {
             get_settings,
             trackpad_unavailable,
             get_resolved_locale,
+            report_mic_mouth_level,
             trim_idle_memory,
             get_cats,
             get_game_active,
