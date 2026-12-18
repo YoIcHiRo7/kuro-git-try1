@@ -685,6 +685,8 @@ pub struct AppSettings {
     pub idle_purr_enabled: bool,
     #[serde(default)]
     pub typing_sound_enabled: bool,
+    #[serde(default)]
+    pub mic_mouth_enabled: bool,
     #[serde(default = "default_sound_volume")]
     pub sound_volume: f64,
     #[serde(default)]
@@ -796,6 +798,7 @@ impl Default for AppSettings {
             sound_enabled: true,
             idle_purr_enabled: false,
             typing_sound_enabled: false,
+            mic_mouth_enabled: false,
             sound_volume: default_sound_volume(),
             sound_muted: false,
             expression_hotkeys: default_expression_hotkeys(),
@@ -1343,6 +1346,34 @@ mod tests {
 
         let round_tripped: AppSettings = serde_json::from_value(serialized).expect("round-trip should parse");
         assert!(round_tripped.typing_sound_enabled);
+    }
+
+    #[test]
+    fn mic_mouth_enabled_round_trips_camel_case() {
+        let raw = r#"{
+            "x": null,
+            "y": null,
+            "scale": 1.0,
+            "alwaysOnTop": true,
+            "clickThroughLocked": false,
+            "showKeyBubbles": true,
+            "soundEnabled": true,
+            "micMouthEnabled": true,
+            "autostart": false
+        }"#;
+        let parsed: AppSettings =
+            serde_json::from_str(raw).expect("settings with micMouthEnabled should parse");
+        assert!(parsed.mic_mouth_enabled);
+
+        let serialized = serde_json::to_value(&parsed).expect("settings should serialize");
+        assert_eq!(
+            serialized.get("micMouthEnabled").and_then(|v| v.as_bool()),
+            Some(true)
+        );
+
+        let round_tripped: AppSettings =
+            serde_json::from_value(serialized).expect("round-trip should parse");
+        assert!(round_tripped.mic_mouth_enabled);
     }
 
     #[test]

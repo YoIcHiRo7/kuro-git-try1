@@ -105,6 +105,7 @@
     "toggle_sound": "Head-Pet Purr Sound",
     "toggle_idle_purr": "Idle Kneading Purr",
     "toggle_typing_sound": "Typing & Click Sounds",
+    "toggle_mic_mouth": "Microphone Mouth Sync",
     "toggle_switch_animation": "Lao Wu Shift Change",
     "volume_label": "Volume",
     "volume_reset_title": "Click to reset to 100%",

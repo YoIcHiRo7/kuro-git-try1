@@ -128,6 +128,7 @@ interface AppSettings {
   soundEnabled: boolean;
   idlePurrEnabled?: boolean;
   typingSoundEnabled?: boolean;
+  micMouthEnabled?: boolean;
   soundVolume?: number;
   soundMuted?: boolean;
   expressionHotkeys?: boolean;
@@ -329,6 +330,7 @@ let settings: AppSettings = {
   soundEnabled: true,
   idlePurrEnabled: false,
   typingSoundEnabled: false,
+  micMouthEnabled: false,
   soundVolume: 1,
   soundMuted: false,
   expressionHotkeys: true,
@@ -2465,6 +2467,7 @@ function syncUI(): void {
   setToggleSwitch('sw-sound', settings.soundEnabled);
   setToggleSwitch('sw-idle-purr', Boolean(settings.idlePurrEnabled));
   setToggleSwitch('sw-typing-sound', Boolean(settings.typingSoundEnabled));
+  setToggleSwitch('sw-mic-mouth', Boolean(settings.micMouthEnabled));
   setToggleSwitch('sw-switch-animation', settings.laoWuHandover !== false);
   setToggleSwitch('sw-emotion-hotkeys', settings.expressionHotkeys !== false);
   setToggleSwitch('sw-top', settings.alwaysOnTop);
@@ -3333,6 +3336,9 @@ async function bootstrap(): Promise<void> {
           break;
         case 'toggle-typing-sound':
           void applySettingsPatch({ typingSoundEnabled: !settings.typingSoundEnabled });
+          break;
+        case 'toggle-mic-mouth':
+          void applySettingsPatch({ micMouthEnabled: !settings.micMouthEnabled });
           break;
         case 'toggle-companion-enabled': {
           const curEnabled = settings.companionMode !== 'quiet';

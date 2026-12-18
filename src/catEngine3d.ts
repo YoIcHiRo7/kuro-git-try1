@@ -1993,6 +1993,8 @@ export class KuroCatEngine3D {
   private dozeLidClose = 0;
   private dozeNod = 0;
   private dozeJoltFired = false;
+  /** External voice-driven mouth opening 0..1 (fed from the mic mouth tracker). */
+  public voiceMouth = 0;
   private yawnAmt = 0;
   private stretchAmt = 0;
   private groomAmt = 0;
@@ -10512,10 +10514,10 @@ export class KuroCatEngine3D {
 
     // Sync 3D yawn & angry "老吴~" feline mouth
     const effYowl = Math.max(this.tailYowlAmt, duo?.yowlMouth ?? 0);
-    const mouthOpen = Math.max(this.yawnAmt, effYowl);
+    const mouthOpen = Math.max(this.yawnAmt, effYowl, this.voiceMouth);
     if (mouthOpen > 0.04) {
       const y = Math.min(1, mouthOpen);
-      const isYowl = effYowl > this.yawnAmt;
+      const isYowl = effYowl > Math.max(this.yawnAmt, this.voiceMouth);
       if (isYowl) {
         this.yawnGroup.visible = false;
         this.yowlGroup.visible = true;

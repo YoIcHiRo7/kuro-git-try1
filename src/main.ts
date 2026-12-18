@@ -12,6 +12,7 @@ import {
 } from './tailKeyTypes';
 import type { KuroCatEngine, PeekEdge } from './catEngine';
 import { catAudio } from './audio';
+import { micMouth } from './micMouth';
 import {
   AgentCompanionController,
   computeAgentBubbleAnchor,
@@ -195,6 +196,7 @@ interface AppSettings {
   soundEnabled: boolean;
   idlePurrEnabled?: boolean;
   typingSoundEnabled?: boolean;
+  micMouthEnabled?: boolean;
   soundVolume?: number;
   soundMuted?: boolean;
   expressionHotkeys?: boolean;
@@ -359,6 +361,7 @@ let settings: AppSettings = {
   soundEnabled: true,
   idlePurrEnabled: false,
   typingSoundEnabled: false,
+  micMouthEnabled: false,
   soundVolume: 1,
   soundMuted: false,
   expressionHotkeys: true,
@@ -6054,6 +6057,13 @@ async function startPianoDesktop(
 // Lazy-loaded Three.js 3D engine (NEVER imported when user stays in 2D mode -> +0 MB overhead!)
 let engine3d: KuroCatEngine3D | null = null;
 let loading3dPromise: Promise<void> | null = null;
+
+// Voice-driven mouth sync ("talk along"): feed the smoothed mic level into
+// whichever render engine is currently active (2D, 3D or both).
+micMouth.onLevel((level) => {
+  if (engine) engine.voiceMouth = level;
+  if (engine3d) engine3d.voiceMouth = level;
+});
 let dispose3dTimer: number | null = null;
 const IDLE_3D_DISPOSE_MS = 8000;
 let webgl3dUnavailable = false;
@@ -7789,6 +7799,7 @@ function ensureEngine2D(): Promise<KuroCatEngine | null> {
       attachEngine2DAfterRender(created);
       lastTreatFedCount2d = 0;
       engine = created;
+      engine.voiceMouth = micMouth.level;
       syncEngine2DState();
       return created;
     })
@@ -8014,6 +8025,7 @@ function activateRenderEngine(): void {
           throw new Error('WebGL context lost immediately after creation');
         }
         engine3d = created;
+        engine3d.voiceMouth = micMouth.level;
         wardrobeAcc3d = new accMod.AccessoryStage3D(created);
         wardrobeParts3d = new parts3dMod.CustomParts3DStage(created);
         engine3d.setDisplaySleeping(displaySleeping);
@@ -8893,6 +8905,7 @@ function syncMenuUI(): void {
   engine3d?.setPurrAllowed(purrAllowed);
   catAudio.setIdlePurrEnabled(purrAllowed ? Boolean(settings.idlePurrEnabled) : false);
   catAudio.setTypingSoundEnabled(Boolean(settings.typingSoundEnabled));
+  micMouth.setEnabled(Boolean(settings.micMouthEnabled));
   activateRenderEngine();
   if (pianoModeActive && !isPianoUnsupportedBreedNow()) {
     pianoController?.syncPerformerBreed(settings.catBreed || 'black');
