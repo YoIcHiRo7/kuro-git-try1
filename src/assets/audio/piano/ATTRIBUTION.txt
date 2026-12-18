@@ -1,0 +1,20 @@
+Classical Concert Grand Piano Samples Attribution
+==================================================
+
+Source Library: Salamander Grand Piano V3 (Yamaha C5)
+Original Author: Alexander Holm
+Original Recording: 48 kHz / 24-bit stereo (two AKG C414 microphones in A-B)
+License: Creative Commons Attribution 3.0 Unported (CC-BY-3.0)
+https://creativecommons.org/licenses/by/3.0/
+
+Original Archive: https://archive.org/details/SalamanderGrandPianoV3
+SFZ Packaging: sfzinstruments/SalamanderGrandPiano (kinwie)
+Retuning Reference: Markus Fiedler
+
+KuroCat Studio Mastering Adaptation:
+- 18 curated anchor recordings (C1..C7, warm lyrical mezzo-forte velocity layer v9)
+  + 1 warm felt damper release sample (rel40, band-limited 140-850 Hz)
+- Studio-mastered from 48 kHz / 24-bit lossless FLAC: sub-fundamental & 50/100 Hz
+  mains-hum filtering, A-B stereo phase-coherence alignment for mono/mobile playback,
+  register loudness balancing, natural cosine decay tails to digital zero, and
+  audiophile LAME V0 VBR (~155-180 kbps, >51 dB waveform SNR) 44.1 kHz stereo MP3.

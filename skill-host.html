@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KuroCat Skill</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #16141d;
+        color: #f3effb;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      #skill-frame {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+        background: #16141d;
+      }
+      #skill-error {
+        display: none;
+        padding: 28px 24px;
+        text-align: center;
+      }
+      #skill-error.visible {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        gap: 10px;
+      }
+      #skill-error h2 {
+        margin: 0;
+        font-size: 16px;
+        color: #f8d7da;
+      }
+      #skill-error p {
+        margin: 0;
+        font-size: 13px;
+        color: #b4acc8;
+        max-width: 360px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe
+      id="skill-frame"
+      sandbox="allow-scripts"
+      referrerpolicy="no-referrer"
+      title="KuroCat Sandboxed Skill"
+    ></iframe>
+    <div id="skill-error" role="alert">
+      <h2 id="skill-error-title">无法加载技能</h2>
+      <p id="skill-error-msg"></p>
+    </div>
+    <script type="module" src="/src/skillHostMain.ts"></script>
+  </body>
+</html>
