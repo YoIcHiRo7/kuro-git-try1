@@ -105,6 +105,7 @@
     "toggle_sound": "Мурлыканье при поглаживании",
     "toggle_idle_purr": "Мурлыканье при разминании лапками",
     "toggle_typing_sound": "Звуки клавиатуры и мыши",
+    "toggle_mic_mouth": "Рот по микрофону",
     "toggle_switch_animation": "Смена Лао У",
     "volume_label": "Громкость",
     "volume_reset_title": "Нажмите для сброса на 100%",

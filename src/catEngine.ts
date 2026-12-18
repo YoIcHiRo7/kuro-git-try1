@@ -2512,6 +2512,8 @@ export class KuroCatEngine {
   private dozeLidClose = 0;
   private dozeNod = 0;
   private dozeJoltFired = false;
+  /** External voice-driven mouth opening 0..1 (fed from the mic mouth tracker). */
+  public voiceMouth = 0;
   private yawnAmount = 0;
   private stretchAmount = 0;
   private groomAmount = 0;
@@ -8562,7 +8564,7 @@ export class KuroCatEngine {
       }
 
       // Cute rosy-pink Ragdoll nose centered neatly inside the snow-white inverted-V blaze (scrunches up gently on Boop, Yawn, Yowl & Treat sniff!)
-      const mouthOpen = Math.max(this.yawnAmount, this.tailYowlAmount);
+      const mouthOpen = Math.max(this.yawnAmount, this.tailYowlAmount, this.voiceMouth);
       const treatSniffY =
         this.treatPhase === 'approach'
           ? Math.sin(this.treatSniffPhase) * 1.1
@@ -8834,10 +8836,10 @@ export class KuroCatEngine {
 
   /** Expressive kitten yawn or angry "老吴~" feline "ω"-lipped yowl mouth (both with soft pink tongue & proper cat muzzle!). */
   private drawYawnOrLickMouth(ctx: CanvasRenderingContext2D, cx: number, rimColor: string): void {
-    const mouthOpen = Math.max(this.yawnAmount, this.tailYowlAmount);
+    const mouthOpen = Math.max(this.yawnAmount, this.tailYowlAmount, this.voiceMouth);
     if (mouthOpen > 0.04) {
       const y = Math.min(1, mouthOpen);
-      const isYowl = this.tailYowlAmount > this.yawnAmount;
+      const isYowl = this.tailYowlAmount > Math.max(this.yawnAmount, this.voiceMouth);
       ctx.save();
       if (isYowl) {
         // Expressive feline "ω" upper lip + tapered rounded lower jaw: wide open for "老", pursing into cute "O" for "吴~"
@@ -12406,7 +12408,7 @@ export class KuroCatEngine {
     }
 
     // Nose (supports cat / round / wide / small / none + noseScale + noseOffsetY)
-    const customMouthOpen = Math.max(this.yawnAmount, this.tailYowlAmount);
+    const customMouthOpen = Math.max(this.yawnAmount, this.tailYowlAmount, this.voiceMouth);
     const customNoseWiggleY = -1.4 * this.boopCrossEye - 1.3 * Math.max(this.yawnAmount, this.tailYowlAmount * 0.85);
     const noseBaseY = 11.4 + contour.noseOffsetY * 7.0 + customNoseWiggleY;
     const nScale = contour.noseScale;

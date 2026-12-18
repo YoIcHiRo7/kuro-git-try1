@@ -105,6 +105,7 @@
     "toggle_sound": "صوت الخرخرة عند الملاطفة",
     "toggle_idle_purr": "خرخرة العجن أثناء الخمول",
     "toggle_typing_sound": "أصوات الكتابة والنقر",
+    "toggle_mic_mouth": "مزامنة الفم مع الميكروفون",
     "toggle_switch_animation": "تبديل مناوبة Lao Wu",
     "volume_label": "مستوى الصوت",
     "volume_reset_title": "انقر لإعادة الضبط إلى 100%",

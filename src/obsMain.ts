@@ -6,6 +6,7 @@ import {
   type TailKeyMode,
 } from './catEngine';
 import { catAudio } from './audio';
+import type { MicMouthBroadcastMessage } from './micMouth';
 import {
   AgentCompanionController,
   computeAgentBubbleAnchor,
@@ -169,6 +170,23 @@ let lastObsAgentMouseInputAt = 0;
 let obsKnittingState: KnittingPersistedState = loadKnittingPersisted();
 const obsKnittingChannel: BroadcastChannel | null =
   typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kurocat-knitting-v1') : null;
+
+// Voice-driven mouth sync from the main pet window: the microphone is captured
+// there (one mic open per app), and only the smoothed mouth level arrives here
+// so the OBS overlay opens the cat's mouth while you talk.
+const micMouthChannel: BroadcastChannel | null =
+  typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kurocat-mic-mouth-v1') : null;
+let lastMicMouthLevel = 0;
+if (micMouthChannel) {
+  micMouthChannel.onmessage = (ev: MessageEvent<MicMouthBroadcastMessage>) => {
+    const msg = ev.data;
+    if (!msg || msg.type !== 'mic-mouth') return;
+    const level = Math.max(0, Math.min(1, Number(msg.level) || 0));
+    lastMicMouthLevel = level;
+    engine.voiceMouth = level;
+    if (engine3d) engine3d.voiceMouth = level;
+  };
+}
 
 // Wardrobe state (imported Plaza skins, 2D/3D custom parts, open characters & community KCA-XXXXXX accessories)
 let wardrobeState: WardrobeState = {
@@ -1242,6 +1260,7 @@ function syncObs3D(
       .then(([{ KuroCatEngine3D }, accMod, parts3dMod]) => {
         const created = new KuroCatEngine3D(canvas3d, { embedded: false });
         engine3d = created;
+        engine3d.voiceMouth = lastMicMouthLevel;
         wardrobeAcc3d = new accMod.AccessoryStage3D(created);
         wardrobeParts3d = new parts3dMod.CustomParts3DStage(created);
         engine3d.setChromaKeyBg(getActiveChromaHex());
